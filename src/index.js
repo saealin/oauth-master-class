@@ -1,3 +1,26 @@
+
+async function fetchYandexData(accessToken) {
+  const response = await fetch("https://login.yandex.ru/info?format=json", {
+    headers: {
+      Authorization: `OAuth ${accessToken}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Не удалось получить данные пользователя Яндекса");
+  }
+
+  return await response.json();
+}
+
+function authorize(user) {
+  const button = document.getElementById("button");
+  const logs = document.getElementById("logs");
+
+  button.textContent = `Вы авторизованы: ${user.login}`;
+  logs.textContent = `Добро пожаловать, ${user.display_name || user.login}!`;
+}
+
 window.onload = () => {
   document.getElementById("button").onclick = () => {
     window.YaAuthSuggest.init(
@@ -18,13 +41,12 @@ window.onload = () => {
       }
     )
       .then(({ handler }) => handler())
-.then(async (data) => {
-  const result = await fetchYandexData(data.access_token);
-
-  authorize(result);
-
-  console.log(result, data);
-})
-.catch((error) => console.log("Что-то пошло не так: ", error));
+      .then(async (data) => {
+        const result = await fetchYandexData(data.access_token);
+        authorize(result);
+      })
+      .catch((error) => {
+        console.log("Что-то пошло не так:", error);
+      });
   };
 };
