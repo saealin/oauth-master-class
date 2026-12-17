@@ -13,12 +13,26 @@ async function fetchYandexData(accessToken) {
   return await response.json();
 }
 
+
 function authorize(user) {
   const button = document.getElementById("button");
   const logs = document.getElementById("logs");
 
   button.textContent = `Вы авторизованы: ${user.login}`;
-  logs.textContent = `Добро пожаловать, ${user.display_name || user.login}!`;
+
+  logs.innerHTML = `
+    <p>Добро пожаловать, ${user.display_name || user.login}!</p>
+    ${
+      user.default_avatar_id
+        ? `<img
+             src="https://avatars.yandex.net/get-yapic/${user.default_avatar_id}/islands-200"
+             alt="Аватар пользователя"
+             width="100"
+             height="100"
+           />`
+        : "<p>Аватар не найден</p>"
+    }
+  `;
 }
 
 window.onload = () => {
